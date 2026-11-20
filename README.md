@@ -1,381 +1,993 @@
-# QA Practice — Interactive QA Testing Platform
+# QA Practice — Interactive Software Testing Platform
 
-**Live application:** [qapractice.hakdogan.com](https://qapractice.hakdogan.com/)
-**Author:** Hasan Akdogan · [hakdogan.com](https://www.hakdogan.com) · [LinkedIn](https://www.linkedin.com/in/hasanakdogan1/)
+**Learn Testing. Discover Bugs. Build Better Automation.**
 
-`Next.js 15` `React 19` `TypeScript` `Tailwind CSS v4` `Static export` `Supabase (optional)`
+An interactive Quality Assurance platform designed for manual testers, automation engineers, and developers to practise software testing through realistic scenarios, deliberately introduced defects, and reproducible test environments.
 
-QA Practice is a public web application for learning and practising software testing. It gives manual and automation testers stable, predictable pages to test: UI controls, complete user flows, seeded bugs, API contracts and hard browser topics such as iframes and Shadow DOM. Learners can also turn failure conditions on and off. This case study explains what the platform does, how it is built, and the engineering decisions that make it a reliable practice target.
+**[Live Application](https://qapractice.hakdogan.com/)** · **[Locator Practice](https://qapractice.hakdogan.com/locator-practice-hub/)** · **[Bug Playground](https://qapractice.hakdogan.com/bug-playground/)** · **[Automation Framework](https://qapractice.hakdogan.com/framework/)**
 
-> This repository is the public case study for QA Practice. The application source is in a private repository. Everything described here is based on that source code. Simulated behaviour is labelled as a simulation, and evidence is limited to what was actually run.
+`Next.js 15` · `React 19` · `TypeScript` · `Tailwind CSS v4` · `QA Engineering` · `Playwright Learning` · `Selenium Learning`
 
----
+**Author:** Hasan Akdogan — QA Automation Engineer
 
-## Table of Contents
+[Portfolio](https://www.hakdogan.com/) · [LinkedIn](https://www.linkedin.com/in/hasanakdogan1/) · [GitHub](https://github.com/hakdogan1)
 
-- [At a Glance](#at-a-glance)
-- [1. Project Overview](#1-project-overview)
-- [2. Problem & Solution](#2-problem--solution)
-- [3. Technical Architecture](#3-technical-architecture)
-- [Architecture Diagrams](docs/architecture.md)
-- [4. Testing Capabilities](#4-testing-capabilities)
-- [5. Automation Opportunities (Playwright + TypeScript)](#5-automation-opportunities-playwright--typescript)
-- [6. QA Engineering Decisions](#6-qa-engineering-decisions)
-- [7. Test Strategy](#7-test-strategy)
-- [8. Challenges & Solutions](#8-challenges--solutions)
-- [9. Evidence & Live Demo](#9-evidence--live-demo)
-- [10. My Role & Contributions](#10-my-role--contributions)
+> **Public engineering case study:** This repository documents a working application whose source code is maintained privately. It describes the implemented functionality, architectural decisions, test strategy, and engineering work without exposing private source code or infrastructure configuration.
 
 ---
 
 ## At a Glance
 
-| Area | What exists today |
+| Testing Area | Implemented Scope |
 |---|---|
-| UI practice | 27 UI element modules and 10 form scenarios, each with written test cases (positive, negative, edge) |
-| User-flow scenarios | 24 multi-step scenarios: authentication, cart and checkout, wallet, admin tables, network behaviour |
-| Bug hunting | A demo storefront with **15 deliberately seeded defects**, a detection strategy for each one, and a Jira-style bug report |
-| Locator training | 20 locator lessons with quizzes, and **50 locator challenges** across 4 difficulty levels |
-| Frames & Shadow DOM | 12 scenarios for iframes (nested, cross-origin, delayed, detached) and open/closed Shadow DOM |
-| API testing | 5 REST endpoints with contract checks and fault injection (500, missing field, wrong type, delay) |
-| Fault simulation | A global "QA test mode" with 8 switchable failure conditions |
-| Automation guidance | Playwright + TypeScript and Selenium + Java framework blueprints, plus a browser-based script runner |
-| Automated checks in the repo | 21 Node-based test scripts (unit, content and build-output checks), all passing on the latest commit |
+| UI Testing | 27 interactive UI modules |
+| Form Testing | 10 form scenarios |
+| End-to-End Practice Scenarios | 24 multi-step user flows |
+| Bug Hunting | 15 deliberately seeded defects |
+| Locator Training | 20 lessons and 50 challenges |
+| Iframes & Shadow DOM | 12 dedicated scenarios |
+| API Testing | 5 documented simulated REST endpoints |
+| Fault Injection | 8 configurable failure conditions |
+| Framework Learning | Playwright + TypeScript and Selenium + Java |
+| Internal Automated Validation | 21 Node-based test scripts |
+
+**Important:** The figures above describe the application's documented implementation, not the number of production end-to-end tests.
+
+---
+
+## Table of Contents
+
+1. [Project Overview](#1-project-overview)
+2. [Problem and Solution](#2-problem-and-solution)
+3. [Explore the Platform](#3-explore-the-platform)
+4. [Technical Architecture](#4-technical-architecture)
+5. [Testing Capabilities](#5-testing-capabilities)
+6. [Test Automation and Framework Design](#6-test-automation-and-framework-design)
+7. [QA Engineering Decisions](#7-qa-engineering-decisions)
+8. [Testing Strategy and Evidence](#8-testing-strategy-and-evidence)
+9. [Engineering Challenges and Solutions](#9-engineering-challenges-and-solutions)
+10. [Live Demo and Documentation](#10-live-demo-and-documentation)
+11. [My Role and Contributions](#11-my-role-and-contributions)
+12. [Project Status and Future Improvements](#12-project-status-and-future-improvements)
 
 ---
 
 ## 1. Project Overview
 
-QA Practice is an interactive training platform for manual and automation testers. It provides **controlled, predictable web pages built to be tested**. A learner can practise one browser behaviour at a time, see the expected result, write a locator or a script for it, and then move on to full user flows and seeded bugs.
+QA Practice is a web-based learning and experimentation environment for software quality assurance.
 
-I built it for two reasons:
+Unlike conventional demonstration websites, QA Practice is designed specifically for testability.
 
-1. **Public demo sites are often poor practice targets.** They change without warning, they have no stable test hooks, and they rarely explain why a test failed.
-2. **I wanted to show QA engineering as engineering.** The platform itself is designed for testability. It has stable `data-testid` attributes, deterministic data, explicit failure switches, and its own automated checks.
+It provides controlled environments where testers can:
 
-The application is public and free to use. No installation is needed.
+- Practise manual functional testing.
+- Develop positive, negative, and boundary-value test cases.
+- Explore browser interactions and validation behaviour.
+- Investigate deliberately introduced software defects.
+- Design reliable locators for browser automation.
+- Understand Playwright and Selenium testing concepts.
+- Explore API response validation.
+- Simulate failures and degraded application behaviour.
+- Learn how to structure maintainable automation frameworks.
+
+The platform is publicly accessible and does not require local installation for its core practice exercises.
+
+### Why I Built This Project
+
+I wanted a reliable environment where software testers could practise against predictable behaviour rather than depend entirely on external demonstration sites.
+
+Many publicly available testing websites have limitations:
+
+- Unexpected application changes
+- Inconsistent test data
+- Limited negative scenarios
+- Missing test documentation
+- Fragile selectors
+- Few realistic failure conditions
+- Limited support for advanced browser topics
+
+QA Practice addresses these problems by making **testability a core product requirement**.
+
+It also serves as a practical demonstration of how I approach QA engineering, software development, test design, and automation architecture.
 
 ---
 
-## 2. Problem & Solution
+## 2. Problem and Solution
 
-| Problem for a learner | How QA Practice addresses it |
+| Engineering Problem | QA Practice Solution |
 |---|---|
-| Real sites change, so practice tests break for reasons that have nothing to do with the learner | Every practice surface is a fixed, versioned page with deterministic content |
-| Tutorials show the happy path only | Each module lists positive, negative and edge-case scenarios with an expected result |
-| Hard browser topics (iframes, Shadow DOM, portals, dynamic IDs, virtualized lists) are rarely available in one place | Dedicated scenarios isolate each topic and explain the boundary rule behind it |
-| Learners write locators but get no feedback on *quality* | The Locator Lab evaluates the locator against real DOM and rates its resilience |
-| Bug-hunting practice needs bugs that are known in advance | The Bug Playground contains 15 seeded defects with documented expected and actual results |
-| Failure states (500s, slow APIs, expired sessions) are hard to reproduce on demand | A global QA test mode turns each failure condition on and off |
-| Moving from "one test" to "a real framework" is a large step | Framework blueprints show the project structure, layers and conventions for two common stacks |
+| Public demo environments change unexpectedly | Versioned, deterministic practice content |
+| Only successful scenarios are demonstrated | Positive, negative, and edge-case coverage |
+| Complex browser interactions are hard to practise | Dedicated iframe, Shadow DOM, dialog, and dynamic-element exercises |
+| Locator examples rarely provide quality feedback | Interactive locator evaluation and resilience ratings |
+| Bug reporting exercises lack reproducible defects | 15 seeded bugs with documented reproduction steps |
+| Backend failures are difficult to reproduce | Configurable fault injection |
+| Automation tutorials lack architectural context | Framework blueprints for Playwright and Selenium |
+| Large collections of exercises become inconsistent | Typed content models and automated validation scripts |
+
+### Core Engineering Principles
+
+**Determinism:** Identical inputs should produce predictable outcomes.
+
+**Testability:** Interactive elements should have reliable accessibility information and testing hooks.
+
+**Isolation:** One practice scenario should not unintentionally interfere with another.
+
+**Reproducibility:** Testers should be able to recreate failures consistently.
+
+**Maintainability:** Content, application logic, and test validation should remain logically separated.
 
 ---
 
-## 3. Technical Architecture
+## 3. Explore the Platform
 
-> Diagrams of the application, testing and deployment architecture: **[docs/architecture.md](docs/architecture.md)**
+### 3.1 UI Elements and Forms
 
-### Stack
+**[Open UI Elements](https://qapractice.hakdogan.com/ui-elements/)** · **[Open Forms](https://qapractice.hakdogan.com/forms/)**
 
-- **Framework:** Next.js 15 (App Router) with React 19 and strict TypeScript
-- **Styling:** Tailwind CSS v4 with theme tokens (light and dark themes)
-- **Motion:** Framer Motion
-- **Optional backend services:** Supabase Auth and a small progress table (see *State handling*)
-- **Client-side utilities:** JSZip and FileSaver, used to build a downloadable Playwright project in the browser
-- **Testing toolchain:** `tsx` + Node's built-in `assert` + `happy-dom` for DOM-level checks
+The platform includes 27 UI modules and 10 form scenarios.
 
-### Deployment model
+Testing topics include:
 
-The application is built with `output: "export"`. This means production is a **fully static site**: HTML, JavaScript and CSS files served by a standard web host, with no Node.js server at runtime. A post-build script cleans the export (it removes OS artefacts and duplicate files) and packages it as one deployable archive.
+- Buttons and click interactions
+- Text inputs and validation
+- Checkboxes and radio buttons
+- Dropdowns and searchable selects
+- Keyboard and mouse interactions
+- Drag and drop
+- File upload and download
+- JavaScript alerts and dialogs
+- Modal windows
+- Tables, sorting, filtering, and pagination
+- Dynamic content and loading states
+- Sliders and date pickers
+- New browser tabs and windows
+- Multi-step forms
+- OTP input validation
 
-I chose static export for these reasons:
+Each practice module provides documented scenarios with expected results.
 
-- **Stability:** a practice target has no server state that can drift between runs.
-- **Low operational risk:** no application server to patch or scale.
-- **Repeatability:** the same build always produces the same pages.
+These exercises help testers understand why checking an element's visibility is not always sufficient to verify correct application behaviour.
 
-### Frontend architecture
+### 3.2 Bug Playground
+
+**[Open Bug Playground](https://qapractice.hakdogan.com/bug-playground/)**
+
+The Bug Playground is a simulated storefront containing **15 intentionally introduced defects**.
+
+It is designed to replicate real QA investigation activities.
+
+Examples include:
+
+| Defect | Testing Concept |
+|---|---|
+| Duplicate cart updates after rapid clicks | Race conditions and idempotency |
+| Incorrect monetary precision | Floating-point and currency calculations |
+| Negative product quantities accepted | Boundary-value validation |
+| Session remains active after logout | Authentication and session security |
+| Incorrect product count after filtering | Stale application state |
+| Sorting control does not reorder data | Functional verification |
+| Refresh operation reports false success | State validation |
+| Newsletter consent selected by default | Consent and usability testing |
+
+For every documented defect, the platform provides:
+
+- Preconditions
+- Reproduction steps
+- Expected behaviour
+- Actual behaviour
+- Severity
+- Priority
+- Bug-reporting guidance
+- Automation detection strategy
+
+The objective is to practise both finding a defect and explaining how an automated regression test could detect it.
+
+### 3.3 Locator Practice Hub
+
+**[Open Locator Practice Hub](https://qapractice.hakdogan.com/locator-practice-hub/)**
+
+The Locator Practice Hub helps engineers learn how to identify UI elements reliably.
+
+It contains **50 challenges** across four difficulty levels.
+
+| Difficulty | Challenges |
+|---|---:|
+| Beginner | 15 |
+| Intermediate | 17 |
+| Advanced | 12 |
+| Expert | 6 |
+| **Total** | **50** |
+
+Topics include:
+
+- Accessible roles and names
+- Labels and placeholders
+- Test IDs
+- CSS selectors
+- XPath expressions
+- Dynamic identifiers
+- Nested elements
+- Iframes
+- Shadow DOM
+- Portals
+- Virtualized lists
+- SVG elements
+- Internationalized text
+- Locator filtering and chaining
+- Locator repair
+
+The locator evaluation engine checks whether the supplied expression identifies the expected element.
+
+It also provides feedback on locator resilience.
+
+**High resilience:** Accessible roles, labels, or stable test IDs.
+
+**Medium resilience:** Text-based or placeholder-based selectors.
+
+**Low resilience:** Fragile positional indexes or structure-dependent selectors.
+
+The objective is not merely to find an element, but to understand why one locator strategy is more maintainable than another.
+
+### 3.4 Locator Lessons
+
+The platform includes 20 structured lessons.
+
+Each lesson provides:
+
+- Concept explanations
+- Practical examples
+- Playwright and Selenium comparisons
+- Interactive demonstrations
+- A three-question quiz
+
+Topics progress from basic DOM concepts to advanced locator behaviour.
+
+### 3.5 Iframes and Shadow DOM
+
+**[Open Iframes and Shadow DOM Lab](https://qapractice.hakdogan.com/iframes-shadow-dom/)**
+
+This section includes 12 dedicated browser testing scenarios.
+
+Topics include:
+
+- Same-origin iframes
+- Nested iframes
+- Cross-origin restrictions
+- Sandboxed frames
+- Delayed frame loading
+- Dynamically replaced frames
+- Detached frame behaviour
+- Frame identification
+- Open Shadow DOM
+- Closed Shadow DOM
+
+These scenarios explain important differences in browser boundaries and element accessibility.
+
+Each scenario is associated with structured test-case identifiers and automation guidance.
+
+### 3.6 API Testing Lab
+
+**[Open API Testing Lab](https://qapractice.hakdogan.com/api-testing-lab/)**
+
+The API Testing Lab introduces contract-based validation using five documented simulated REST endpoints.
+
+Supported practice areas include:
+
+- HTTP status codes
+- Response schemas
+- Required fields
+- Data types
+- GET, POST, PUT, and DELETE operations
+- Export validation
+- Error response handling
+
+Failure conditions include:
+
+- HTTP 500 responses
+- Missing required fields
+- Incorrect data types
+- Delayed responses
+
+**Simulation notice:** API responses are generated within the learning application. This is a controlled testing exercise, not evidence of requests executing against a production REST backend.
+
+### 3.7 User-Flow Scenarios
+
+**[Explore Scenarios](https://qapractice.hakdogan.com/scenarios/)**
+
+The platform provides 24 multi-step practice scenarios.
+
+They cover:
+
+**Authentication**
+- Valid and invalid login
+- Password recovery
+- OTP verification
+- Session expiration
+
+**Commerce**
+- Adding and removing products
+- Checkout
+- Promotional codes
+
+**Wallet**
+- Deposit validation
+- Withdrawal limits
+- Currency switching
+- Pending transactions
+
+**Administration**
+- User searches
+- Table filters
+- CSV exports
+- Role-based permissions
+
+**Network and Resilience**
+- Error handling
+- Retry flows
+- Slow response behaviour
+- Race conditions
+
+These scenarios encourage testers to verify complete workflows rather than isolated UI components.
+
+---
+
+## 4. Technical Architecture
+
+### Technology Stack
+
+| Layer | Technologies |
+|---|---|
+| Application Framework | Next.js 15, React 19 |
+| Programming Language | TypeScript |
+| Styling | Tailwind CSS v4 |
+| Animation | Framer Motion |
+| State Management | React contexts, browser storage |
+| Optional Services | Supabase Authentication and progress synchronization |
+| Testing Utilities | Node.js, tsx, assert, happy-dom |
+| Deployment Model | Next.js static export |
+| Automation Learning | Playwright + TypeScript, Selenium + Java |
+
+### Architecture Overview
 
 ```mermaid
 flowchart TB
-    subgraph Routes["App Router pages (statically exported)"]
-        UI["UI Elements / Forms"]
-        SC["Scenarios"]
-        BP["Bug Playground"]
-        LL["Locator Lab & Lessons"]
-        SP["Script Practice"]
-        API["API Testing Lab / Data & API"]
-        FW["Framework blueprint"]
+    subgraph UI["Application Modules"]
+        A["UI Elements & Forms"]
+        B["Bug Playground"]
+        C["Locator Lab"]
+        D["User Scenarios"]
+        E["API Testing Lab"]
+        F["Framework Learning"]
     end
 
-    subgraph Data["Typed content modules (src/data)"]
-        D1["Practice modules & test cases"]
-        D2["Seeded bug registry"]
-        D3["Locator challenges & lessons"]
-        D4["API endpoint contracts"]
+    subgraph CORE["Application Core"]
+        G["Typed Content Models"]
+        H["Locator Evaluation Engine"]
+        I["Script Simulation Engine"]
+        J["Fault Injection"]
     end
 
-    subgraph Engines["Client-side engines (src/lib)"]
-        E1["Locator parser & evaluator"]
-        E2["Script interpreter (Playwright TS / Selenium Java)"]
-        E3["Fault injection (QA mode)"]
+    subgraph STATE["Application State"]
+        K["React Contexts"]
+        L["Browser Storage"]
+        M["Optional Supabase Services"]
     end
 
-    subgraph State["State"]
-        S1["React contexts: auth, QA mode, theme, toasts, bug discovery"]
-        S2["localStorage / sessionStorage"]
-        S3["Supabase (optional)"]
-    end
-
-    Routes --> Data
-    Routes --> Engines
-    Routes --> State
+    UI --> CORE
+    CORE --> STATE
 ```
 
-The main design rule is **content as typed data**. Modules, test cases, seeded bugs, locator challenges and API contracts are TypeScript objects, not hard-coded markup. Pages render them, and the test scripts validate them. This keeps hundreds of practice items consistent, and the compiler catches content errors before they reach the site.
+### Content-Driven Design
 
-### State handling
+Practice modules, test cases, seeded bugs, locator challenges, and API contracts are maintained as structured TypeScript data.
 
-| State | Where it lives | Why |
-|---|---|---|
-| QA test mode flags | `sessionStorage` | Failures reset when the tab closes, so a learner never gets "stuck" in a broken state |
-| Theme, sidebar, lesson progress, checklist progress | `localStorage` | Personal convenience settings that survive reloads |
-| Bug Playground progress | `localStorage`, stored separately for each user; synced to Supabase when signed in | Progress for one learner does not leak into another session on the same browser |
-| Authentication | Supabase Auth when configured; otherwise a local demo session | The lab stays fully usable even without a backend connection |
-| Live dashboard data | Static JSON files bundled with the site | Predictable data that QA mode can degrade on demand |
+This approach provides several advantages:
 
----
+- Consistent module structure
+- Reusable UI components
+- Easier content maintenance
+- Type checking during development
+- Automated validation of exercises
+- Reduced duplication
 
-## 4. Testing Capabilities
+### Application State
 
-> **Simulation notice:** All "backend" behaviour in the application is simulated in the browser. This includes API responses, the dashboard, the test mailbox and failure states. This is intentional: it makes every scenario reproducible.
-
-### 4.1 UI Elements and Forms
-
-27 UI modules and 10 form scenarios. Examples:
-
-- **Inputs and forms:** email validation, password rules, trailing spaces, paste, Unicode, keyboard-only navigation, OTP entry (incomplete, invalid, pasted code), multi-step forms, validation-error summaries
-- **Controls:** checkboxes, radios, single/multi/searchable select, sliders, date and date-range pickers
-- **Interactions:** double click, right click, hover, drag & drop, keyboard keys, disabled and loading buttons
-- **Content and timing:** tables (static, dynamic, paginated), infinite scroll, lazy-loaded elements, loaders, toasts, notifications
-- **Browser features:** JavaScript alerts, modals, new tabs/windows, iframes, Shadow DOM, file upload, file download, PDF download, generated text files, broken images
-
-Every module includes written test cases with a type (positive, negative or edge), steps and an expected result.
-
-### 4.2 User-flow Scenarios
-
-24 multi-step scenarios grouped by domain:
-
-- **Authentication:** valid/invalid login, forgot password, OTP verification, session timeout
-- **Commerce:** add to cart, remove from cart, checkout, promo-code validation
-- **Wallet:** deposit validation, withdrawal limits, currency switch, pending transactions
-- **Admin & data:** user search, table filters, CSV export, role permissions
-- **Network & resilience:** network interception, API error fallback, retry flow, slow backend handling, race conditions
-
-The lab area also includes role-based pages (user / QA / admin). The role can be changed in Settings to test what each role is allowed to see.
-
-### 4.3 Bug Playground (seeded defects)
-
-A small demo storefront with **15 seeded bugs**. Examples:
-
-| Seeded bug | What it trains |
+| State | Storage |
 |---|---|
-| Add to cart duplicates on rapid double activation | Race conditions, idempotency |
-| Cart total shows floating-point noise | Currency precision |
-| Cart accepts negative quantity | Boundary values |
-| Logout does not clear the real session | Security / session handling |
-| Product count stays the same after a category change | Stale UI state |
-| Sort control does not reorder rows | Verifying that an action changes the result, not just the UI |
-| "Refresh prices" reports success without new data | False success messages |
-| Newsletter checkbox is checked by default | Dark patterns / consent |
+| Fault-injection settings | sessionStorage |
+| Theme and interface preferences | localStorage |
+| Lesson and checklist progress | localStorage |
+| Bug Playground progress | User-isolated local storage with optional synchronization |
+| Authentication | Supabase when configured, otherwise demo session |
+| Dashboard practice data | Static application data |
 
-For each bug, the registry stores a module, precondition, steps to reproduce, expected and actual results, severity and priority. The learner can produce a **Jira-style bug report** from it. Each bug also has a short **automation detection strategy** that describes how a test could catch it.
+Fault-injection settings are session-scoped so temporary failure scenarios do not remain unexpectedly active in later sessions.
 
-### 4.4 Locator Lab and Locator Lessons
+### Static Deployment Architecture
 
-- **20 lessons** (DOM basics, roles and accessible names, CSS, XPath, frames, Shadow DOM, and more). Each has examples, a framework comparison and a 3-question quiz. Five lessons also have Turkish titles and summaries.
-- **50 challenges** across Beginner (15), Intermediate (17), Advanced (12) and Expert (6). They cover 21 topics, including portals, virtualized lists, SVG, i18n text, table rows, XPath axes, `:has()` and locator repair.
-- **Live evaluation:** the learner writes a Playwright locator chain (for example `page.getByRole(...).filter(...)`). The app parses it and runs it against the challenge markup in the browser. It then reports the match count, whether the intended element was matched, and a resilience rating:
-  - **High:** role, label or test-id locators without positional indexes
-  - **Medium:** text or placeholder locators
-  - **Low:** CSS/XPath-only or index-based locators
-- When a locator matches nothing, the lab explains likely causes (for example, the chain never entered the iframe).
+QA Practice uses the Next.js static export model.
 
-### 4.5 Iframes and Shadow DOM Lab
+The production application consists of generated HTML, JavaScript, CSS, and other static assets.
 
-12 scenarios with test-case IDs (for example `TC-FRAME-004`). They cover same-origin frames, nested frames, cross-origin and sandboxed frames, delayed and replaced frames ("frame was detached"), frame selection by id/name/title/index, and open and closed Shadow DOM. Each scenario explains the behaviour in both Playwright and Selenium terms.
+Advantages include:
 
-### 4.6 API Testing Lab and Data & API
+- Predictable application delivery
+- Simplified shared-hosting compatibility
+- Reduced runtime infrastructure requirements
+- Repeatable build artifacts
+- Stable client-side testing exercises
 
-- **API Testing Lab:** 5 documented REST endpoints (GET, POST, PUT, DELETE, export). Each endpoint has an expected contract and a simulated "actual" response. The learner checks the status code, schema, required fields and data types. Four fault modes can be injected: **HTTP 500, missing required field, changed data type, slow response**.
-- **Data & API modules:** user table search/sort, a fake REST API, a GraphQL playground, a pagination API, filter query parameters, and CSV export validation.
-- **API Docs:** an OpenAPI-style reference for reading contracts before writing tests.
+A post-build packaging process validates and prepares the exported application for deployment.
 
-### 4.7 QA Test Mode (fault injection)
-
-A global switch in the header enables 8 failure conditions across the app:
-
-`slowApi` · `serverError` · `networkFailure` · `emptyTable` · `sessionExpired` · `delayedButtons` · `flakyModal` · `randomToast`
-
-These affect real UI behaviour. For example, login fails with a server error, buttons become ready later, and the dashboard shows a degraded state. This lets learners practise waiting strategies and error-state assertions without a real broken backend.
-
-### 4.8 Edge Cases
-
-12 guided edge-case topics: empty states, boundary values, slow API, duplicate clicks, token expiration, currency precision, overlays that block clicks, hidden vs. visible races, wrong upload formats, pagination reset after filtering, unauthorized (RBAC) access, and offline recovery.
+**Further architecture documentation:** [docs/architecture.md](docs/architecture.md)
 
 ---
 
-## 5. Automation Opportunities (Playwright + TypeScript)
+## 5. Testing Capabilities
 
-The application was designed so that these tests are realistic to write. **These are suggested use cases for learners. They are not a test suite included in this project.**
+### Positive Testing
 
-| Use case | Where to practise | Playwright techniques |
-|---|---|---|
-| User-facing locators | UI Elements, Locator Lab | `getByRole`, `getByLabel`, `getByTestId`, `filter({ hasText })` |
-| Auto-waiting and delayed elements | Loader, lazy load, QA mode `delayedButtons` | Web-first assertions such as `toBeVisible`, `toBeEnabled` |
-| Frames and Shadow DOM | Iframes & Shadow DOM Lab | `frameLocator`, Shadow DOM piercing, handling replaced frames |
-| Dialogs, tabs and downloads | JavaScript Alerts, New Tab, File Download | `page.on('dialog')`, `context.waitForEvent('page')`, `waitForEvent('download')` |
-| Uploads | File Upload | `setInputFiles`, negative file-type tests |
-| Regression tests for seeded bugs | Bug Playground | One failing test per seeded bug, based on its detection strategy |
-| Contract assertions | API Testing Lab | Status, schema and type checks; route mocking for UI isolation |
-| Error-state coverage | QA test mode | Asserting fallback UI for 500s, empty tables and expired sessions |
-| Data-driven tests | Forms, Edge Cases | Parameterised boundary and negative inputs |
-| Page Object Model | Framework blueprint | Pages, fixtures, `auth.setup.ts`, typed environment config |
+Examples:
 
-Supporting features in the app:
+- Submitting valid input
+- Selecting available options
+- Completing a valid workflow
+- Confirming successful UI state changes
 
-- **Framework blueprint** for Playwright + TypeScript and Selenium + Java: folder structure, layer responsibilities (spec → fixture → page object → utils), config, reports and commands.
-- **Downloadable Playwright project:** the Code Lab can package its example files into a ready-to-run ZIP in the browser.
-- **Script Practice:** a browser-based runner for short Playwright TypeScript or Selenium Java scripts against a practice page (see the note in [section 8](#8-challenges--solutions)).
+### Negative Testing
 
----
+Examples:
 
-## 6. QA Engineering Decisions
+- Invalid email formats
+- Missing required values
+- Incorrect authentication inputs
+- Unsupported upload formats
+- Unauthorized actions
+- Failed network operations
 
-**Stable test hooks by default.** Interactive elements have `data-testid` attributes and accessible roles and labels. Learners can practise the recommended locator order (role → label → test id) instead of fragile CSS.
+### Boundary-Value Testing
 
-**Deterministic content.** Practice data, seeded bugs and API responses are fixed TypeScript data. A test that passes today passes tomorrow for the same reason.
+Examples:
 
-**Failure is a switch, not an accident.** Fault conditions are explicit flags. Failures are reproducible on purpose, and the flags reset when the browser session ends.
+- Minimum and maximum input lengths
+- Zero and negative quantities
+- Decimal precision
+- Empty collections
+- Pagination boundaries
+- Timing limits
 
-**Seeded bugs are documented like real defects.** Each bug has expected vs. actual results, severity, priority and a detection strategy. This makes the playground useful for both manual reporting and automation practice.
+### Exploratory Testing
 
-**Two real stacks only.** Framework content was narrowed to Playwright + TypeScript and Selenium + Java, so each track is complete and consistent instead of shallow.
+The Bug Playground supports exploratory investigation through known defects that are not immediately disclosed through the normal user workflow.
 
-**Progress is isolated per user.** Bug-hunting progress is stored per user segment. Older storage keys are migrated automatically. One learner's results do not appear in another session.
+Learners can explore behaviour, document observations, and compare their findings with the expected defect definitions.
 
-**Offline-first authentication.** If the backend is not available, the lab uses a deterministic demo identity. A practice target should not stop working because an external service is down.
+### Reliability and Resilience Testing
 
----
+The QA Test Mode provides eight configurable failure conditions:
 
-## 7. Test Strategy
-
-### 7.1 Existing automated checks (implemented)
-
-The repository contains **21 test scripts** that run with Node (`tsx`). DOM-level checks use `happy-dom`. They are fast unit, content and build-output checks, not browser end-to-end tests.
-
-| Area | What the scripts verify |
+| Failure Condition | Purpose |
 |---|---|
-| Locator parser | Sample locator chains parse and evaluate correctly |
-| Locator challenges | All 50 challenges and 104 reference locators resolve to the intended element |
-| Lessons | 20 lessons meet content rules (length, 3-question quiz, framework comparison) and each demo resolves exactly one target |
-| Iframes / Shadow DOM lab | 12 scenarios, and 20 locator chains resolve to exactly one element |
-| Script Practice | Statement splitting, Playwright strict mode and auto-wait, Selenium no-auto-wait semantics, assertions, starter templates |
-| Framework blueprint | Blueprint content for both stacks is complete and consistent |
-| UI helpers | Portal menu positioning (including a 360 px viewport), markup diffs, challenge previews, dynamic IDs |
-| Routing / SEO | Legacy route redirects, canonical URLs, robots and sitemap entries |
-| Static export validation | Only allowed `.txt`, `.md` and `.zip` files reach the deploy archive (nested paths and case variations included); a failed check stops packaging and leaves the previous archive unchanged |
+| `slowApi` | Slow-response handling |
+| `serverError` | Server-error UI behaviour |
+| `networkFailure` | Network failure recovery |
+| `emptyTable` | Empty-state validation |
+| `sessionExpired` | Session handling |
+| `delayedButtons` | Synchronization and waiting |
+| `flakyModal` | Unpredictable modal timing |
+| `randomToast` | Non-deterministic notification behaviour |
 
-**Result on the latest commit:** all 21 scripts exit successfully.
-
-**CI:** a GitHub Actions workflow runs the locator parser test on pushes and pull requests that touch the locator code. The complete suite of 21 scripts, including the other 20, is currently run locally.
-
-**Known gaps (stated honestly):**
-- A small number of checks are skipped because `happy-dom` cannot evaluate them (some XPath and CSS cases). They need a real Chromium run.
-- There is no browser end-to-end suite (Playwright or Selenium) running against the deployed application yet.
-
-### 7.2 Recommended manual testing
-
-- Exploratory sessions in the Bug Playground, timeboxed, with a bug report for each finding
-- Keyboard-only and screen-reader checks on forms and modals
-- Cross-browser and mobile-width checks, with special attention to portals, sliders and date pickers
-- Negative and boundary testing with QA test mode enabled
-
-### 7.3 Suggested automated scenarios (not yet implemented)
-
-- A Playwright smoke suite for the main navigation and each learning-path landing page
-- One regression test per seeded bug, asserting the defect is detectable
-- Error-state tests that turn on each QA mode flag and assert the fallback UI
-- Accessibility scans on key pages
-- Running the remaining 20 scripts plus a build check in CI
+These switches allow testers to explore failure handling intentionally.
 
 ---
 
-## 8. Challenges & Solutions
+## 6. Test Automation and Framework Design
 
-**Evaluating locators without a real browser driver.**
-*Challenge:* Learners needed instant feedback on Playwright locators, but the site is static and has no server.
-*Solution:* I wrote a small parser that reads a `page.` locator chain, including nested calls, quoted strings and regular expressions. It runs each step against the challenge DOM in the browser. It can enter iframe documents and Shadow DOM, compare matches with the intended target, and rate resilience. The same engine is tested with `happy-dom` in Node.
+### Playwright + TypeScript
 
-**Teaching two automation languages in one browser runner.**
-*Challenge:* Learners wanted to run Playwright TypeScript and Selenium Java snippets, but a static site cannot run real browser drivers.
-*Solution:* Script Practice is an **interpreter that simulates** the most important semantics of each tool. Playwright actions auto-wait and enforce strict mode (a locator that matches more than one element fails). Selenium actions do not auto-wait. Native dialogs are handled, and each step is reported with its status, line number and duration. Every run starts on a fresh practice page so results are repeatable. *This is a simulation for learning. It is not a replacement for running real Playwright or Selenium.*
+QA Practice is designed to support automation exercises using Playwright.
 
-**Realistic iframe and Shadow DOM behaviour on a static host.**
-*Challenge:* Cross-origin, sandboxed, delayed and replaced frames are difficult to demonstrate safely.
-*Solution:* Scenarios are built with `srcdoc` and sandbox attributes, so behaviour such as "contentDocument is null" or "frame was detached" happens for real in the browser. An automated check confirms that every documented locator chain resolves to exactly one element.
+Relevant concepts include:
 
-**Keeping hundreds of content items correct.**
-*Challenge:* Lessons, challenges and test cases can drift as content grows.
-*Solution:* All content is typed data, and content-validation scripts enforce rules (for example, every lesson has a quiz and every challenge target exists and is unique).
+- Page Object Model
+- Browser and page fixtures
+- Stable locators
+- Auto-waiting
+- Web-first assertions
+- Parameterized tests
+- Data-driven scenarios
+- Smoke and regression testing
+- Authentication setup
+- Test isolation
+- API assertions
+- Error-state validation
 
-**Progress persistence without data leakage.**
-*Challenge:* Early versions stored bug progress under one global key.
-*Solution:* Progress keys are now separated per user. Legacy keys are migrated once, and a signed-in user's progress can sync to Supabase.
+### Example: Page Object Model
 
-**Repeatable static deployment.**
-*Challenge:* Manual packaging sometimes included OS artefacts and duplicate files.
-*Solution:* A post-build script cleans the export and produces one archive with the site files at its root, ready to extract on the host.
+The following is an **illustrative automation example**, not a test claimed to exist in this repository.
+
+```typescript
+import { Page, Locator } from '@playwright/test';
+
+export class PracticePage {
+  readonly page: Page;
+  readonly submitButton: Locator;
+
+  constructor(page: Page) {
+    this.page = page;
+    this.submitButton = page.getByRole('button', {
+      name: 'Submit',
+    });
+  }
+
+  async submit(): Promise<void> {
+    await this.submitButton.click();
+  }
+}
+```
+
+The example demonstrates separating page interactions from test assertions.
+
+### Example: Playwright Assertions
+
+Illustrative example:
+
+```typescript
+import { test, expect } from '@playwright/test';
+
+test('submit button is available', async ({ page }) => {
+  await page.goto('/example');
+
+  const submitButton = page.getByRole('button', {
+    name: 'Submit',
+  });
+
+  await expect(submitButton).toBeVisible();
+  await expect(submitButton).toBeEnabled();
+});
+```
+
+The route and button name are placeholders for illustration; this is not a verified executable test against the live application.
+
+### Selenium + Java
+
+The application also provides educational examples for Selenium WebDriver.
+
+Concepts include:
+
+- Element identification
+- Explicit waits
+- Page Object Model
+- Browser interactions
+- Assertions
+- Test organization
+- Common synchronization problems
+
+### Framework Blueprints
+
+**[Explore Framework Learning](https://qapractice.hakdogan.com/framework/)**
+
+The platform documents framework structures for:
+
+- Playwright with TypeScript
+- Selenium with Java
+
+The examples explain the responsibilities of test specifications, page objects, fixtures, utilities, configurations, and reports.
+
+### Browser-Based Script Practice
+
+**[Open Script Practice](https://qapractice.hakdogan.com/script-practice/)**
+
+The browser-based learning environment includes an interpreter that simulates selected Playwright and Selenium behaviours.
+
+Supported educational concepts include:
+
+- Locator resolution
+- Strict-mode behaviour
+- Auto-waiting concepts
+- Assertions
+- Step execution feedback
+- Selenium waiting differences
+- Dialog handling
+
+**Important distinction:** The browser interpreter is an educational simulation. It does not execute native Playwright or Selenium browser drivers.
+
+### Downloadable Learning Materials
+
+The application also includes functionality for generating a downloadable example Playwright project from the browser.
+
+This helps learners understand project layout and configuration before building a separate executable automation framework.
 
 ---
 
-## 9. Evidence & Live Demo
+## 7. QA Engineering Decisions
 
-| Area | Link |
+### 7.1 Stable Test Locators
+
+Interactive elements use test-oriented attributes and accessibility metadata where appropriate.
+
+The preferred locator strategy is:
+
+1. Accessible role and name
+2. Associated label
+3. Stable test ID
+4. Other selectors only when necessary
+
+This reduces dependence on fragile DOM structure.
+
+### 7.2 Deterministic Test Data
+
+Practice content is structured to support repeatable execution.
+
+Predictable data is particularly important for:
+
+- Regression testing
+- Debugging
+- Automated assertions
+- Learning expected behaviour
+- Reproducing reported defects
+
+### 7.3 Controlled Failures
+
+Failure states are implemented as deliberate configuration choices rather than accidental production defects.
+
+This enables targeted negative and resilience testing.
+
+### 7.4 Structured Defect Documentation
+
+Seeded defects include the information needed for a professional defect report.
+
+This links exploratory testing with formal defect management and automation design.
+
+### 7.5 User-Isolated Progress
+
+Bug-hunting progress is stored separately for different learner identities.
+
+Legacy progress keys are migrated to the newer model where applicable.
+
+### 7.6 Offline-Friendly Learning
+
+The application supports a deterministic demonstration identity when optional backend authentication services are unavailable.
+
+This helps core learning exercises remain accessible.
+
+---
+
+## 8. Testing Strategy and Evidence
+
+### 8.1 Implemented Automated Validation
+
+The private application repository contains **21 Node-based test scripts**.
+
+These are unit, content, DOM-level, and build-output checks.
+
+They do not constitute a deployed browser E2E regression suite.
+
+| Validation Area | Coverage |
 |---|---|
-| Home / learning map | https://qapractice.hakdogan.com/ |
-| UI Elements | https://qapractice.hakdogan.com/ui-elements/ |
-| Forms | https://qapractice.hakdogan.com/forms/ |
-| Scenarios | https://qapractice.hakdogan.com/scenarios/ |
-| Bug Playground | https://qapractice.hakdogan.com/bug-playground/ |
-| Locator Lab | https://qapractice.hakdogan.com/locator-lab/ |
-| Locator Practice Hub | https://qapractice.hakdogan.com/locator-practice-hub/ |
-| Iframes & Shadow DOM | https://qapractice.hakdogan.com/iframes-shadow-dom/ |
-| Script Practice | https://qapractice.hakdogan.com/script-practice/ |
-| Framework blueprint | https://qapractice.hakdogan.com/framework/ |
-| API Testing Lab | https://qapractice.hakdogan.com/api-testing-lab/ |
-| Edge Cases | https://qapractice.hakdogan.com/edge-cases/ |
+| Locator Parser | Parsing and evaluating supported locator expressions |
+| Locator Challenges | 50 challenges and 104 reference locators |
+| Locator Lessons | Content requirements and target resolution |
+| Iframes and Shadow DOM | 12 scenarios and locator-chain validation |
+| Script Practice | Interpreter behaviour and assertions |
+| Framework Blueprints | Structural and content consistency |
+| UI Utilities | Dynamic identifiers, previews, and portal positioning |
+| Routing and SEO | Canonical routing, redirects, sitemap, and robots |
+| Static Export | Packaging and output validation |
 
-**What has been verified:**
-- The public home page is reachable. Its navigation and learning-path cards match the modules described above.
-- All 21 test scripts in the private repository pass on the latest commit.
+### Recorded Validation Result
 
-**What is not claimed:** performance figures, uptime figures, user numbers, or results from an end-to-end suite against production. The live dashboard inside the app shows **sample data** for practice, not real metrics.
+The source documentation reports:
+
+**21 Node-based validation scripts passing on the documented application revision.**
+
+This is a previously recorded result, not a fresh test execution performed as part of this README update.
+
+### 8.2 Continuous Integration
+
+A GitHub Actions workflow runs the locator-parser validation for relevant source changes.
+
+The broader set of Node validation scripts is documented as being executed locally.
+
+The complete validation suite is not represented as fully integrated into CI.
+
+### 8.3 Known Testing Limitations
+
+- Some XPath and CSS checks are limited by the `happy-dom` environment.
+- Certain cases require validation with a real Chromium browser.
+- A complete Playwright or Selenium E2E suite against the deployed application is not included in this case-study repository.
+- The API Testing Lab uses simulated responses.
+- The Script Practice engine does not execute real browser drivers.
+
+Documenting these limitations is an intentional part of the project's quality engineering approach.
+
+### 8.4 Recommended Manual Testing
+
+- Functional testing of individual practice modules
+- Negative and boundary-value testing
+- Exploratory testing of seeded defects
+- Keyboard navigation
+- Accessibility checks
+- Responsive interface testing
+- Cross-browser validation
+- Failure recovery testing
+
+### 8.5 Future Automated Regression Coverage
+
+Planned opportunities include:
+
+- Navigation smoke tests
+- UI module regression tests
+- Automated checks for seeded defects
+- Fault-injection verification
+- Accessibility scanning
+- Cross-browser execution
+- CI integration for the broader validation suite
+
+These are documented opportunities, not completed deliverables.
 
 ---
 
-## 10. My Role & Contributions
+## 9. Engineering Challenges and Solutions
 
-I designed, built and maintain QA Practice as a solo project. My work includes:
+### Challenge 1: Evaluating Locators Without Browser Drivers
 
-- **Product and learning design:** the learning paths (UI elements → forms → flows → framework), the scenario catalogue, and the written test cases for each module
-- **Frontend engineering:** the Next.js / React / TypeScript application, the shared state contexts, the theme system and the static-export build
-- **Testability design:** stable test IDs, accessible roles and labels, deterministic data and the QA test mode fault switches
-- **Tooling:** the locator parser and evaluator, the Script Practice interpreter for Playwright TS and Selenium Java, and the in-browser Playwright project export
-- **QA content:** 15 seeded bugs with full reports and detection strategies, 50 locator challenges, 20 lessons, and 12 iframe / Shadow DOM scenarios
-- **Quality checks:** 21 Node-based test scripts, the static export validation, and the GitHub Actions workflow for the locator parser
-- **Deployment:** the static packaging pipeline and the production release of the live site
+**Problem**
+
+The application needed to evaluate learner-written locators without requiring a full browser automation backend.
+
+**Solution**
+
+I developed a client-side locator interpretation and evaluation mechanism.
+
+It processes supported locator expressions, evaluates targets against practice markup, and provides feedback on matching and locator resilience.
+
+**Engineering value**
+
+This demonstrates parsing logic, DOM evaluation, validation, and user-oriented diagnostic feedback.
+
+### Challenge 2: Teaching Playwright and Selenium in a Static Application
+
+**Problem**
+
+A static website cannot directly provide full native Playwright or Selenium driver execution.
+
+**Solution**
+
+I implemented an educational interpreter that models selected tool behaviours.
+
+Playwright-oriented examples demonstrate auto-waiting and strict locator resolution.
+
+Selenium-oriented examples demonstrate different waiting assumptions.
+
+**Engineering value**
+
+The solution separates conceptual learning from real browser-driver execution without presenting simulated results as genuine automated browser tests.
+
+### Challenge 3: Reproducing Complex Browser Scenarios
+
+**Problem**
+
+Iframes, sandbox restrictions, delayed frames, and Shadow DOM behaviour are difficult to explain using static documentation alone.
+
+**Solution**
+
+I created dedicated interactive scenarios with known expected outcomes.
+
+**Engineering value**
+
+The exercises allow learners to investigate browser boundaries and locator behaviour using repeatable examples.
+
+### Challenge 4: Maintaining a Large Practice Catalogue
+
+**Problem**
+
+As the number of scenarios, lessons, and challenges increased, consistency became harder to maintain.
+
+**Solution**
+
+I organized content into typed data structures and introduced automated content validation.
+
+**Engineering value**
+
+This improves maintainability, reduces duplication, and makes content errors easier to detect.
+
+### Challenge 5: Protecting User Progress
+
+**Problem**
+
+Early versions used shared storage keys for learning progress.
+
+**Solution**
+
+I introduced identity-aware storage separation and a migration mechanism for legacy progress.
+
+**Engineering value**
+
+This reduces accidental cross-user progress exposure in shared browsers.
+
+### Challenge 6: Reliable Static Deployment
+
+**Problem**
+
+Static export archives could contain unnecessary files or inconsistent packaging output.
+
+**Solution**
+
+I introduced a post-build cleanup and packaging validation process.
+
+**Engineering value**
+
+This improves repeatability and reduces avoidable deployment errors.
 
 ---
 
-*The application source is kept private. This case study describes the implemented system without exposing source code, configuration or infrastructure details.*
+## 10. Live Demo and Documentation
+
+### Explore the Application
+
+| Feature | Live Demo |
+|---|---|
+| Homepage | [Open](https://qapractice.hakdogan.com/) |
+| UI Elements | [Open](https://qapractice.hakdogan.com/ui-elements/) |
+| Forms | [Open](https://qapractice.hakdogan.com/forms/) |
+| User Scenarios | [Open](https://qapractice.hakdogan.com/scenarios/) |
+| Bug Playground | [Open](https://qapractice.hakdogan.com/bug-playground/) |
+| Locator Lab | [Open](https://qapractice.hakdogan.com/locator-lab/) |
+| Locator Practice Hub | [Open](https://qapractice.hakdogan.com/locator-practice-hub/) |
+| Iframes & Shadow DOM | [Open](https://qapractice.hakdogan.com/iframes-shadow-dom/) |
+| Script Practice | [Open](https://qapractice.hakdogan.com/script-practice/) |
+| Framework Learning | [Open](https://qapractice.hakdogan.com/framework/) |
+| API Testing Lab | [Open](https://qapractice.hakdogan.com/api-testing-lab/) |
+| Edge Cases | [Open](https://qapractice.hakdogan.com/edge-cases/) |
+
+### Architecture Documentation
+
+[View Technical Architecture](docs/architecture.md)
+
+### Visual Documentation
+
+The project is intended to include screenshots of:
+
+- Homepage and learning paths
+- UI practice modules
+- Bug Playground
+- Locator Practice Hub
+- Framework learning environment
+- Mobile responsive interface
+
+Screenshots should be captured directly from the live application, reviewed for private information, and stored in this public repository.
+
+No unverified or placeholder screenshots are embedded in this version.
+
+### Evidence Boundaries
+
+This project demonstrates implemented application capabilities and documented engineering decisions.
+
+It does not claim:
+
+- Production uptime guarantees
+- Performance benchmark results
+- Real platform usage metrics
+- Successful browser E2E automation that has not been executed
+- Real backend execution for simulated API behaviour
+
+---
+
+## 11. My Role and Contributions
+
+I independently designed, developed, tested, and maintain QA Practice.
+
+My responsibilities include:
+
+### Product Design
+
+- Defining the platform's learning objectives
+- Organizing testing modules
+- Designing practice scenarios
+- Establishing learning progression
+- Documenting expected behaviour
+
+### Frontend Engineering
+
+- Building the Next.js and React application
+- Implementing TypeScript application logic
+- Creating interactive exercises
+- Managing client-side state
+- Supporting responsive layouts
+- Preparing static application builds
+
+### Quality Assurance
+
+- Designing positive and negative test scenarios
+- Applying boundary-value analysis
+- Creating reproducible seeded defects
+- Writing defect documentation
+- Defining automation detection strategies
+- Designing testability requirements
+
+### Automation Engineering
+
+- Developing locator evaluation logic
+- Building the educational script interpreter
+- Defining framework learning structures
+- Implementing Node-based validation scripts
+- Supporting build and content consistency checks
+
+### Delivery and Maintenance
+
+- Preparing production artifacts
+- Organizing static deployment packaging
+- Documenting the architecture
+- Maintaining the live learning environment
+
+### Skills Demonstrated
+
+| Discipline | Practical Demonstration |
+|---|---|
+| QA Engineering | Test scenarios, defect reports, risk-aware validation |
+| Test Automation Concepts | Locators, assertions, synchronization, POM |
+| Software Engineering | Typed application architecture and reusable logic |
+| Testability | Stable identifiers, deterministic data, fault injection |
+| Quality Validation | Automated content and build checks |
+| CI/CD | GitHub Actions and deployment packaging |
+| Technical Documentation | Architecture, test strategy, and engineering decisions |
+| Product Thinking | Learning workflows and interactive training design |
+
+---
+
+## 12. Project Status and Future Improvements
+
+### Implemented
+
+- Interactive UI and form testing modules
+- Multi-step practice scenarios
+- Bug Playground
+- Locator lessons and challenges
+- Iframe and Shadow DOM exercises
+- Simulated API testing
+- Configurable fault injection
+- Automation framework learning materials
+- Educational script interpreter
+- Node-based validation scripts
+- Publicly accessible application
+
+### Future Improvements
+
+**Independent Playwright Automation Framework**
+
+A separate professional Playwright and TypeScript framework is planned for the production QA Practice platform.
+
+The intended design includes:
+
+- Page Object Model architecture
+- Modular test specifications
+- Smoke and regression suites
+- Positive and negative test coverage
+- Parallel execution
+- Reusable fixtures
+- Test reporting
+- GitHub Actions integration
+- Trace, screenshot, and failure evidence
+- PostgreSQL-related validation where applicable
+
+This planned framework is separate from the existing Node-based internal validation scripts and educational framework examples.
+
+### Project Philosophy
+
+**Quality is not only about finding defects. It is about designing software that can be understood, tested, maintained, and improved with confidence.**
+
+QA Practice brings this principle into an interactive learning environment.
+
+---
+
+## Connect
+
+**Hasan Akdogan — QA Automation Engineer**
+
+[Portfolio](https://www.hakdogan.com/) · [GitHub](https://github.com/hakdogan1) · [LinkedIn](https://www.linkedin.com/in/hasanakdogan1/) · [QA Practice](https://qapractice.hakdogan.com/)
+
+---
+
+*This public case study documents the application's engineering and quality assurance approach. The application source code, private configuration, credentials, and infrastructure details are not included.*
